@@ -1,6 +1,6 @@
 import express from 'express'
 import { fileURLToPath } from 'node:url'
-import { clean } from './clean'
+import { clean } from './clean.ts'
 
 export function createApp(read: () => string) {
   const app = express()

@@ -1,5 +1,5 @@
 import type { Issue, Row, Usage } from '../shared/types'
-import { calendar, validDay } from '../shared/dates'
+import { calendar, validDay } from '../shared/dates.ts'
 
 const services = ['auth-api', 'ledger', 'media-resize', 'notifications',
   'payments-api', 'reports', 'search', 'web-gateway']

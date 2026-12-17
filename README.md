@@ -14,7 +14,11 @@ Use Node.js 24 and npm. From the cloned repository root, run
 npm run demo
 ```
 
-This installs locked dependencies, checks TypeScript, builds the page and starts Express. The first install needs npm registry access. Open [the dashboard](http://127.0.0.1:3000/) or [the read-only API](http://127.0.0.1:3000/api/usage). Stop with Ctrl+C. Use `npm start` to reuse the build or set `PORT` if 3000 is busy.
+The command installs dependencies using the lockfile, checks TypeScript, builds the page and starts Express. The first install needs npm registry access. Node 24 runs the TypeScript server directly.
+
+**Open the URL printed in the terminal.** It defaults to [http://127.0.0.1:3000](http://127.0.0.1:3000/). If that port is busy, the demo picks a free local port. Append `/api/usage` for the read-only API. Stop with Ctrl+C.
+
+Running `npm run demo` again reuses installed packages. Use `npm start` to skip installation and reuse the build. An explicit `PORT` setting requires that port to be available.
 
 ## Check the evidence
 
