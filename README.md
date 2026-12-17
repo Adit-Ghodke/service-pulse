@@ -1,42 +1,55 @@
-# Service operations
+# Service operations dashboard
 
-A daily dashboard for deciding which of eight services to investigate first. It works locally with the supplied October 2026 snapshot.
+An operations lead has ten minutes to decide which of eight services to investigate. This dashboard ranks changes in reliability and shows the daily records behind each recommendation.
 
-**Start with Search.** During October 24–30, Search recorded 42,156 errors, up from 13,495 the week before. Traffic fell 2.6% while the error rate rose from 0.84% to 2.70%. Check Search logs and deployments around the rise. Daily aggregates alone cannot establish the cause.
+![October 24–30 dashboard showing Search first, the three traffic metrics and all eight service rows](docs/dashboard.jpg)
 
-## Run locally
+**Investigate Search first.** During October 24–30, 2026, Search accounted for 42,156 of 62,655 errors (67.3%). Its error rate rose from 0.84% to 2.70% while traffic fell 2.6%. Start with logs and deployment history around the increase. The snapshot cannot establish the cause.
 
-Use Node.js 24 with npm. Tested on Windows with Node 24.12.0 and npm 11.7.0. From the repository root, run
+## Quick start
+
+Use Node.js 24 and npm. From the cloned repository root, run
 
 ```sh
 npm run demo
 ```
 
-This installs locked dependencies with `npm ci`, checks TypeScript, builds the client and starts Express. The first install requires access to npm. Open [the dashboard](http://127.0.0.1:3000/) or [the JSON response](http://127.0.0.1:3000/api/usage). Stop with Ctrl+C. Use `npm start` to reuse the build. Set `PORT` if 3000 is busy.
-
-For development, start `npm run dev:api` and `npm run dev` in separate terminals. Vite serves the page on port 5173 by default and proxies /api to port 3000.
+This installs locked dependencies, checks TypeScript, builds the page and starts Express. The first install needs npm registry access. Open [the dashboard](http://127.0.0.1:3000/) or [the read-only API](http://127.0.0.1:3000/api/usage). Stop with Ctrl+C. Use `npm start` to reuse the build or set `PORT` if 3000 is busy.
 
 ## Check the evidence
 
-1. Select **View Search**. Open the date control and set both dates to October 30. The daily row shows 9,911 errors in 276,439 requests, or 3.59%.
-2. Choose **Web Gateway** for October 19 to see an unconfirmed day. Choose **Show all services** for the partial totals.
-3. Choose **All 30 days** to see the whole file without a prior period. **Data quality** explains the source rows and exclusions across the entire file. **Reset** returns to the latest week.
+1. **View Search** keeps the reporting dates and opens daily figures. Average daily P95 rose from 331 ms to 1,059 ms. Select October 30 alone to verify 9,911 errors in 276,439 requests (3.59%).
+2. Choose **Web Gateway** for October 19. No record is confirmed. **Show all services** reveals the partial totals.
+3. Choose **All 30 days** to see why earlier history matters. **Data quality** lists all six issues across the file. **Reset** restores the latest week.
 
-## Calculation and data decisions
+## How the ranking works
 
-Express reads only `data/service-usage.json` at startup. The read-only API returns the cleaned records, service names, date boundaries, coverage and diagnostics. React applies one set of filters to this small response. All calculations are ordinary TypeScript. The inline SVG chart uses the same daily figures as the table.
+Compare each service with the immediately preceding period of equal length. Both periods need every day and positive total traffic. Divide total errors by total requests before rounding. Search rose 1.85 percentage points using unrounded rates.
 
-- Error rate is total errors divided by total requests. Zero traffic gives an unavailable rate. Calculations use unrounded values, so the increase for Search is 1.85 percentage points even though the rounded endpoints differ by 1.86.
-- Each service needs a record for every day and positive total requests in each of two adjacent, equal periods. A rise of at least 0.50 percentage points with at least 100 current errors flags a service. These provisional thresholds reduce small and low-volume alerts. Rank by current errors, then rate increase, then name. Seven services qualify for comparison in the latest week.
-- The sample follows a one-row-per-service-per-day pattern. Of 241 input rows, 239 are confirmed out of 240 expected service-days. Remove the exact October 12 duplicate before matching names. On October 19, retain the exact payments-api entry and exclude the competing Payments-API entry. Its label cannot establish that it belongs to Web Gateway, which has a gap that day.
-- Two missing latency values and an unexplained negative Search cost of −$130.28 leave traffic intact. Valid costs use integer cents. The service table uses the last selected day's P95. A true multi-day percentile requires more granular data.
+Flag increases of at least **0.50 percentage points** with **100 or more current errors**. These provisional thresholds screen out small changes and low volumes. Rank by error count, then rate increase, then name. Error share always uses all reported services for the selected dates, even when focused on one.
 
-## Verification and limitations
+## Data decisions
 
-Run `npm test` for 13 checks covering validation, conflicts, missing metrics, coverage, weighted rates, zero denominators, ranking, inclusive periods, sample totals and HTTP failure handling. Run `npm run build` for strict type checking and the production bundle.
+The [cleaner](server/clean.ts) expects one row per service per day. Of 241 inputs, 239 of 240 expected service-days are confirmed.
 
-Browser checks covered laptop and phone layouts, service selection, search, reset, invalid ranges, incomplete history and the missing gateway day.
+- Remove the exact October 12 duplicate before matching names. Keep the canonical October 19 `payments-api` record and set aside the conflicting `Payments-API` entry. Assigning it to Web Gateway would be guesswork.
+- Retain traffic for two missing latency readings and an unexplained −$130.28 cost. Compare average daily P95 only with full measurements. A true multi-day P95 requires finer-grained data.
 
-Codex helped implement the API, dashboard and tests. A key review decision was to resolve exact duplicate records before normalising names. Merging case variants immediately would silently inflate October 19 Payments traffic.
+## Implementation and checks
 
-The service list is fixed to this sample. Multiple regions per service-day would require a different grouping key. The first improvement would be to request stable service IDs and unique daily record IDs from the data producer so the ambiguous day can be reconciled.
+| Choice | Reason |
+| --- | --- |
+| Express | Reads one fixed local file at startup and serves the API and built page together. |
+| React and TypeScript | One applied filter drives the [calculations](src/metrics.ts), table and chart. The sample fits in one response. |
+| Plain CSS and SVG | Responsive tables and charts without additional packages. |
+| Vitest | Tests the cleaner, metrics, rendered recommendation and HTTP responses. |
+
+Run `npm test` for 20 checks and `npm run build` for type checking and the production bundle. For development, run `npm run dev:api` and `npm run dev` in separate terminals. Vite defaults to port 5173 and proxies API requests to port 3000.
+
+Tested with Node 24.12.0 and npm 11.7.0 on Windows. Browser checks covered desktop and mobile widths, keyboard search, invalid dates, missing data and recovery after a failed request.
+
+## Review and next improvement
+
+Codex assisted with implementation and testing. Review caught an incorrect assumption in the generated explanation. A rising rate can accompany fewer errors when traffic drops. The [regression test](tests/priority.test.tsx) reproduces that case and checks the displayed wording.
+
+The service list is fixed to this sample. Stable service IDs and unique daily record keys would let the data producer resolve conflicting labels reliably.
