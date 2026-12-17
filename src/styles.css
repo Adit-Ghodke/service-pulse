@@ -33,7 +33,7 @@ button:hover, select:hover { background: #f1f5ff; color: var(--blue) }
 .metrics strong { display: block; color: #121f37; font-size: 32px; letter-spacing: -1px; margin-top: 6px }
 .table { padding: 0 }
 
-.scroll { overflow-x: auto; border-radius: 0 0 14px 14px }
+.scroll { position: relative; overflow-x: auto; border-radius: 0 0 14px 14px }
 table { width: 100%; border-spacing: 0; font-size: 14px; white-space: nowrap }
 td, th { padding: 10px 20px; text-align: right; border-top: 1px solid #e7ebf2 }
 th:first-child { text-align: left; padding-left: 24px }
@@ -227,7 +227,15 @@ li small { float: right }
   .sectionHead summary { font-size: 12px }
 }
 @media (max-width: 380px) {
-  .symbol, .quality svg { display: none }
+  .symbol, .quality svg, .toolbar .plain svg { display: none }
+  .toolbar .plain { padding: 8px 4px }
+  .picker select { padding-left: 33px; padding-right: 29px }
+  .select svg { left: 9px }
+  .select svg:last-child { left: auto; right: 8px }
+  .metric span { font-size: 13px; gap: 4px }
+  .metric span svg { width: 24px; height: 24px; padding: 3px }
+  .mini { width: 86px }
+  .mini small { font-size: 11px }
   .meta { flex-wrap: wrap }
   .quality { padding: 5px; font-size: 12px }
   .meta > span { font-size: 12px }
