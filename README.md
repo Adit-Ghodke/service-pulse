@@ -1,5 +1,7 @@
 # Service operations dashboard
 
+**[Open the live ServicePulse dashboard](https://service-pulse-smoky.vercel.app/)**
+
 An operations lead has ten minutes to decide which of eight services to investigate. This dashboard ranks changes in reliability and shows the daily records behind each recommendation.
 
 ![October 24–30 dashboard showing Search first, the three traffic metrics and all eight service rows](docs/dashboard.jpg)

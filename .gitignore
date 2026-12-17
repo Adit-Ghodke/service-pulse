@@ -7,7 +7,5 @@ coverage/
 .vscode/
 .idea/
 .DS_Store
-AGENTS.md
-ID8NXT-Build-Plan.md
 /service-usage.json
 .checks/
