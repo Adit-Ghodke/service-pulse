@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Period, Usage } from '../shared/types'
 import { calendar } from '../shared/dates'
 import { latest, type Filters, type Report } from './metrics'
@@ -14,12 +14,13 @@ interface Props {
 
 export function Toolbar({ data, filters, view, apply }: Props) {
   const [draft, setDraft] = useState<Period | null>(null)
-  const [query, setQuery] = useState('')
-  const [searching, setSearching] = useState(false)
+  const [query, setQuery] = useState<string | null>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
   const range = { from: data.from, to: data.to }
   const invalid = draft && (!draft.from || !draft.to || draft.from < data.from ||
     draft.to > data.to || draft.from > draft.to)
-  const matches = data.services.filter(s => name(s).toLowerCase().includes(query.trim().toLowerCase().replaceAll('-', ' ')))
+  const search = query?.trim().toLowerCase().replaceAll('-', ' ') ?? ''
+  const matches = data.services.filter(s => name(s).toLowerCase().includes(search))
   function setPeriod(period: Period) {
     apply({ ...period, service: filters.service })
     setDraft(null)
@@ -27,12 +28,19 @@ export function Toolbar({ data, filters, view, apply }: Props) {
   function select(service: string) {
     apply({ ...filters, service })
     setDraft(null)
-    setSearching(false)
-    setQuery('')
+    if (query !== null) trigger.current?.focus()
+    setQuery(null)
   }
   return <>
     <div className="toolbar">
-      <div className="picker">
+      <div className="picker" onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setQuery(null)
+      }} onKeyDown={event => {
+        if (event.key === 'Escape' && query !== null) {
+          setQuery(null)
+          trigger.current?.focus()
+        }
+      }}>
         <label className="select">
           <Icon id="layers" />
           <select aria-label="Service" value={filters.service} onChange={e => select(e.target.value)}>
@@ -41,10 +49,19 @@ export function Toolbar({ data, filters, view, apply }: Props) {
           </select>
           <Icon id="down" size={15} />
         </label>
-        <button aria-label="Find service" aria-expanded={searching} onClick={() => {
-          setSearching(!searching)
-          setQuery('')
-        }}><Icon id="search" size={16} /></button>
+        <button ref={trigger} aria-label="Find service" aria-expanded={query !== null}
+          onClick={() => setQuery(query === null ? '' : null)}><Icon id="search" size={16} /></button>
+        {query !== null && <div className="panel results">
+          <input type="search" autoFocus aria-label="Find service by name" placeholder="Find service…"
+            value={query} onChange={e => setQuery(e.target.value)}
+            onKeyDown={e => {
+              if (e.key === 'Enter' && matches.length === 1) select(matches[0])
+            }} />
+          {matches.map(s => <button key={s} onClick={() => select(s)}>
+            <Icon id={s} size={16} />{name(s)}
+          </button>)}
+          {!matches.length && <p role="status">No matching services</p>}
+        </div>}
       </div>
       <button aria-expanded={!!draft} onClick={() => setDraft(draft ? null : filters)}>
         <Icon id="calendar" />
@@ -54,22 +71,11 @@ export function Toolbar({ data, filters, view, apply }: Props) {
       <button className="plain" onClick={() => {
         apply(latest(data))
         setDraft(null)
-        setSearching(false)
-        setQuery('')
+        setQuery(null)
       }}><Icon id="reset" size={16} />Reset</button>
       <span className="coverage">{view.reported}/{view.expected} service-days reported
         <span> · </span>{view.comparable}/{view.summary.length} comparable</span>
     </div>
-    {searching && <div className="panel options">
-      <input type="search" autoFocus aria-label="Find service by name" placeholder="Find service…"
-        value={query} onChange={e => setQuery(e.target.value)}
-        onKeyDown={e => {
-          if (e.key === 'Escape') setSearching(false)
-          if (e.key === 'Enter' && matches.length === 1) select(matches[0])
-        }} />
-      {matches.map(s => <button key={s} onClick={() => select(s)}>{name(s)}</button>)}
-      {!matches.length && <span role="status">No matching services</span>}
-    </div>}
     {draft && <form className="panel options" onSubmit={e => {
       e.preventDefault()
       if (!invalid) setPeriod(draft)

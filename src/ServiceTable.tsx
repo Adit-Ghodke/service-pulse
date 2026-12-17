@@ -1,5 +1,5 @@
 import { threshold, type Report } from './metrics'
-import { day, name, number, percent } from './format'
+import { day, name, number, percent, rateChange } from './format'
 import { Icon } from './Icon'
 
 export function ServiceTable({ view, select }: { view: Report, select: (id: string) => void }) {
@@ -7,7 +7,7 @@ export function ServiceTable({ view, select }: { view: Report, select: (id: stri
   const end = day(view.days.at(-1)!)
   return <section className="panel table">
     <div className="sectionHead">
-      <h2>Service breakdown <span>{view.summary.length}</span></h2>
+      <h2>{focused ? name(view.summary[0].service) + ' overview' : <>Service breakdown <span>{view.summary.length}</span></>}</h2>
       <details>
         <summary>How we compare</summary>
         <p>We compare the selected dates with the preceding {view.days.length} {view.days.length === 1 ? 'day' : 'days'}.
@@ -42,7 +42,7 @@ export function ServiceTable({ view, select }: { view: Report, select: (id: stri
           <td>{row.change === null ? <span className="reason">{row.reason}</span> :
             <span className={row.flagged ? 'flag' : ''}>
               {row.flagged && <><span className="sr">Flagged</span>↑ </>}
-              {row.change > 0 ? '+' : ''}{row.change.toFixed(2)} pp</span>}</td>
+              {rateChange(row.change)}</span>}</td>
           <td>{row.days ? number(row.requests) : '—'}</td>
           <td>{row.latency == null ? <span className="reason">{row.latency === null ? 'Unavailable' : 'No record'}</span>
             : number(row.latency) + ' ms'}</td>

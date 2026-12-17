@@ -1,5 +1,5 @@
 import type { Report } from './metrics'
-import { day, number, percent } from './format'
+import { day, name, number, percent } from './format'
 
 type Daily = Report['daily']
 type Metric = 'rate' | 'errors' | 'requests'
@@ -23,23 +23,30 @@ function line(plot: ReturnType<typeof points>) {
 export function Sparkline({ daily, metric }: { daily: Daily, metric: Metric }) {
   if (daily.length < 2 || daily.some(d => !d.complete || d[metric] === null)) return null
   const path = line(points(daily, metric, 120, 35))
-  return <svg className="spark" viewBox="-3 -4 126 50" aria-hidden="true">
+  return <div className="mini" aria-hidden="true"><svg className="spark" viewBox="-3 -4 126 50">
     <defs><linearGradient id={metric} x2="0" y2="1">
       <stop stopColor="currentColor" stopOpacity=".21" />
       <stop offset="1" stopColor="currentColor" stopOpacity="0" />
     </linearGradient></defs>
     <path d={path + ' V46 H0 Z'} fill={`url(#${metric})`} />
     <path d={path} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
-  </svg>
+  </svg><small>{day(daily[0].date)} – {day(daily.at(-1)!.date)}</small></div>
 }
 
 export function Trend({ view }: { view: Report }) {
   const { daily, summary } = view
   const focused = summary.length === 1
+  const latency = focused ? summary[0].latencyComparison : null
   const ceiling = Math.max(0.1, Math.ceil(Math.max(...daily.map(d => d.rate ?? 0)) * 10) / 10)
+  const intervals = Math.min(6, daily.length - 1)
+  const ticks = Array.from({ length: intervals + 1 }, (_, i) =>
+    Math.round(i * (daily.length - 1) / (intervals || 1)))
   const plot = daily.length > 1 ? points(daily, 'rate', 800, 160, ceiling) : []
   return <section className="panel trend">
-    <h2>Daily error rate</h2>
+    <h2>{focused && name(summary[0].service) + ' · '}Daily error rate</h2>
+    {latency && <p>{daily.length === 1 ? 'Daily P95' : 'Average of daily P95 values'} was{' '}
+      <b>{number(Math.round(latency.current))} ms</b>, compared with {number(Math.round(latency.prior))} ms
+      over the previous {daily.length === 1 ? 'day' : `${daily.length} days`}.</p>}
     {daily.length > 1 && daily.some(d => d.rate !== null) && <>
       <div className="chart" aria-hidden="true">
         {[1, .75, .5, .25, 0].map(n => <span key={n}>{percent(n * ceiling)}</span>)}
@@ -49,9 +56,8 @@ export function Trend({ view }: { view: Report }) {
         {plot.map((p, i) => p && <i key={i} className={p.complete ? '' : 'incomplete'}
           style={{ left: p.x / 8 + '%', top: p.y / 1.6 + '%' }}
           title={day(daily[i].date) + ' · ' + percent(daily[i].rate)} />)}
-        <div>{daily.map((d, i) => (i === daily.length - 1 || (i % Math.ceil((daily.length - 1) / 6) === 0 &&
-          daily.length - 1 - i >= (daily.length - 1) / 10)) &&
-          <small key={d.date} style={{ left: i * 100 / (daily.length - 1) + '%' }}>{day(d.date)}</small>)}</div>
+        <div>{ticks.map(i =>
+          <small key={i} style={{ left: i * 100 / (daily.length - 1) + '%' }}>{day(daily[i].date)}</small>)}</div>
       </div>
       {daily.some(d => !d.complete) && <p>Hollow points show partial coverage. Gaps indicate unavailable rates.</p>}
     </>}

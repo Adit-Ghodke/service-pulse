@@ -8,7 +8,7 @@ export function Quality({ data }: { data: Usage }) {
   const { input, accepted, expected } = data.coverage
   return <>
     <button className="quality" onClick={() => ref.current?.showModal()}>
-      <Icon id="database" size={16} />Data quality <span>{data.issues.length}</span>
+      <Icon id="database" size={16} />Data quality <span>{data.issues.length} {data.issues.length === 1 ? 'issue' : 'issues'}</span>
     </button>
     <dialog ref={ref} aria-labelledby="quality-title">
       <div className="bar">

@@ -11,9 +11,9 @@
 body, h1, h2, p { margin: 0 }
 .wrap { width: min(1200px, 100% - 48px); margin: auto }
 header { background: white; border-bottom: 1px solid var(--line) }
-.bar, h1, .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
-.bar { justify-content: space-between; padding: 20px 0; color: var(--muted) }
-h1 { font-size: 26px; color: #142037; letter-spacing: -.9px }
+.bar, .brand, .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+.bar { justify-content: space-between; padding: 16px 0; color: var(--muted) }
+h1 { line-height: 1.2; font-size: 26px; color: #142037; letter-spacing: -.9px }
 h2 { font-size: 18px; letter-spacing: -.4px }
 main { padding: 24px 0 50px }
 .toolbar { color: var(--muted); font-size: 14px; margin-bottom: 20px }
@@ -34,14 +34,17 @@ button:hover, select:hover { background: #f1f5ff; color: var(--blue) }
 .table { padding: 0 }
 
 .scroll { overflow-x: auto; border-radius: 0 0 14px 14px }
-table { width: 100%; border-collapse: collapse; font-size: 14px; white-space: nowrap }
-td, th { padding: 11px 18px; text-align: right; border-top: 1px solid #e7ebf2 }
+table { width: 100%; border-spacing: 0; font-size: 14px; white-space: nowrap }
+td, th { padding: 10px 20px; text-align: right; border-top: 1px solid #e7ebf2 }
 th:first-child { text-align: left; padding-left: 24px }
 tr > :last-child { padding-right: 24px }
 thead { background: #f8fafd; color: var(--muted); font-size: 13px }
 th { font-weight: 600 }
 th button { background: transparent; border: none; padding: 0; font-weight: 600 }
 small { display: block; color: var(--muted); font-size: 12px; font-weight: 400 }
+tbody tr { background: white }
+th:first-child { position: sticky; left: 0; background: inherit; z-index: 1 }
+thead tr { background: #f8fafd }
 tbody tr:hover { background: #f7faff }
 .sr { position: absolute; height: 1px; width: 1px; overflow: hidden; clip-path: inset(50%) }
 
@@ -52,7 +55,7 @@ button { justify-content: center; white-space: nowrap }
 button:disabled { opacity: .5; cursor: default }
 svg { flex-shrink: 0 }
 .meta { gap: 22px; font-size: 14px }
-.meta b { margin: 0 4px }
+.brand small { margin-top: 2px; font-size: 13px }
 .quality { color: #2d3d56; padding: 7px 12px; font-size: 13px }
 .quality span, h2 span {
   background: #edf1f7; color: #465773; border-radius: 6px;
@@ -60,8 +63,15 @@ svg { flex-shrink: 0 }
 }
 .toolbar { gap: 10px; color: #263550 }
 .plain { background: transparent; color: var(--muted); border-color: transparent; padding: 9px }
-.picker { gap: 0; border-radius: 8px; background: white }
-.picker button { border-radius: 0 8px 8px 0; border-left: none; height: 40px; width: 40px; color: var(--muted) }
+.picker { position: relative; gap: 0; border-radius: 8px; background: white }
+.picker > button { border-radius: 0 8px 8px 0; border-left: none; height: 40px; width: 40px; color: var(--muted) }
+.results {
+  position: absolute; z-index: 3; top: calc(100% + 6px); left: 0; width: min(270px, 90vw);
+  padding: 10px; border-radius: 10px; box-shadow: 0 8px 28px #162d5026;
+}
+.results input { width: 100%; margin-bottom: 6px }
+.results button { justify-content: flex-start; width: 100%; border: none; padding: 8px }
+.results p { padding: 10px; color: var(--muted) }
 .select { position: relative }
 .select svg { position: absolute; left: 13px; pointer-events: none }
 .select svg:last-child { right: 12px; left: auto }
@@ -90,25 +100,32 @@ select {
   align-self: flex-start; flex-shrink: 0; color: #995004; background: #ffe6b2;
   width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px;
 }
-.priority div { flex: 1 }
+.priority > div { flex: 1 }
+.headline { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 7px }
+.headline strong {
+  border-radius: 6px; font-size: 13px; padding: 3px 9px;
+  background: #ffe7b6; color: #754000; font-weight: 650;
+}
 .priority h2, .neutral h2 { font-size: 21px; letter-spacing: -.55px; margin-bottom: 4px }
-.priority h2 { color: #482907 }
+.priority h2 { color: #482907; margin: 0 }
 .priority small, .neutral small { margin-top: 9px; font-size: 13px }
 .priority small { color: #81551a }
 .next { font-size: 14px; margin-top: 4px }
-.next b { margin-right: 5px }
+.next b { margin-right: 5px; font-weight: 650 }
 .primary {
   background: var(--blue); border-color: var(--blue); color: white; padding: 11px 17px;
   font-size: 14px; gap: 13px; box-shadow: 0 2px 3px #1a3f8f1f;
 }
 .primary:hover { background: #103ea5; color: white }
 .metric { justify-content: space-between; min-width: 0 }
-.metric span { font-size: 14px; font-weight: 550; color: #455572 }
+.metric span { font-size: 14px; font-weight: 600; color: #455572 }
+.metric span svg { background: color-mix(in srgb, var(--accent) 9%, white); width: 28px; height: 28px; padding: 5px; border-radius: 8px }
 .metric svg { color: var(--accent) }
 .rate { --accent: #2965e8 }
 .errors { --accent: #e15540 }
 .requests { --accent: #098979 }
-.spark { width: 36%; max-width: 126px; flex-shrink: 1; align-self: flex-end; margin-bottom: 4px }
+.mini { width: 36%; max-width: 122px; text-align: right }
+.spark { width: 100%; display: block; margin-bottom: 4px }
 .partial { color: #81430a; margin: -6px 0 16px }
 .sectionHead { justify-content: space-between; padding: 18px 24px; flex-wrap: wrap }
 .sectionHead details[open] { width: 100% }
@@ -163,7 +180,9 @@ li small { float: right }
   .hint { display: block; padding: 0 14px 10px }
   .metric { padding: 16px }
   .metrics strong { font-size: 27px }
-  .spark { width: 30% }
+  .mini { width: 32% }
+  .mini small { font-size: 11px; white-space: nowrap }
+  th:first-child { box-shadow: 1px 0 #e7ebf2 }
   td, th { padding: 12px }
 }
 @media (max-width: 790px) {
@@ -172,17 +191,20 @@ li small { float: right }
   .meta { width: 100%; justify-content: space-between; font-size: 13px; gap: 4px }
   .quality { padding: 6px 9px }
   h1 { font-size: 23px }
-  h1 img { width: 30px; height: 30px }
+  .brand img { width: 34px; height: 34px }
+  .brand small { display: none }
   main { padding-top: 16px }
   .metrics { grid-template-columns: 1fr; gap: 10px; margin: 14px 0 }
   .metrics strong { margin: 0; font-size: 25px }
   .metric { padding: 12px 16px }
-  .spark { max-width: 100px }
+  .mini { width: 100px }
+  .mini small { font-size: 12px }
   .priority, .neutral { flex-wrap: wrap; padding: 16px; gap: 12px; font-size: 14px }
   .alertIcon { width: 32px; height: 32px; position: absolute; top: 14px }
   .alertIcon svg { width: 19px }
-  .priority div { flex: auto; width: 100% }
-  .priority h2 { padding-left: 42px; font-size: 18px; min-height: 32px }
+  .priority > div { flex: auto; width: 100% }
+  .headline { padding-left: 42px }
+  .priority h2 { font-size: 18px; line-height: 1.3 }
   .priority button { width: 100% }
   .toolbar { margin-bottom: 14px; gap: 8px }
   .sectionHead { padding: 14px }
@@ -207,5 +229,7 @@ li small { float: right }
 @media (max-width: 380px) {
   .symbol, .quality svg { display: none }
   .meta { flex-wrap: wrap }
+  .quality { padding: 5px; font-size: 12px }
+  .meta > span { font-size: 12px }
   .coverage { font-size: 12px }
 }

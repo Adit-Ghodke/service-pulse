@@ -10,6 +10,8 @@ import { ServiceTable } from './ServiceTable'
 import { Priority } from './Priority'
 import './styles.css'
 
+const labels = { rate: 'Error rate', errors: 'Recorded errors', requests: 'Requests' }
+
 export default function App() {
   const [data, setData] = useState<Usage>()
   const [failed, setFailed] = useState(false)
@@ -24,8 +26,11 @@ export default function App() {
 
   return <>
     <header><div className="wrap bar">
-      <h1><img width="36" height="36" src="/pulse.svg" alt="" />Service operations</h1>
-      {data && <div className="meta"><span>Daily snapshot <b>·</b> {day(data.to, true)}</span>
+      <div className="brand">
+        <img width="40" height="40" src="/pulse.svg" alt="" />
+        <div><h1>Service operations</h1><small>Daily reliability and traffic</small></div>
+      </div>
+      {data && <div className="meta"><span>Data through {day(data.to, true)}</span>
         <Quality data={data} /></div>}
     </div></header>
     <main className="wrap">
@@ -40,14 +45,10 @@ export default function App() {
 
 function Dashboard({ data }: { data: Usage }) {
   const [filters, setFilters] = useState(() => latest(data))
-  const [toolbarKey, resetToolbar] = useState(0)
-  function select(service: string) {
-    setFilters({ ...filters, service })
-    resetToolbar(key => key + 1)
-  }
+  const select = (service: string) => setFilters({ ...filters, service })
   const view = report(data, filters)
   return <>
-    <Toolbar key={toolbarKey} data={data} filters={filters} view={view} apply={setFilters} />
+    <Toolbar data={data} filters={filters} view={view} apply={setFilters} />
     {!view.reported ? <section className="panel empty" role="status">
       <h2>No records for this period</h2>
       <p>No confirmed traffic was reported for the selection. Requests and errors are unknown.</p>
@@ -57,7 +58,7 @@ function Dashboard({ data }: { data: Usage }) {
       <div className="metrics" aria-live="polite">
         {(['rate', 'errors', 'requests'] as const).map(metric =>
           <section className={'panel metric ' + metric} key={metric}>
-            <div><span><Icon id={metric} />{{ rate: 'Error rate', errors: 'Recorded errors', requests: 'Requests' }[metric]}</span>
+            <div><span><Icon id={metric} />{labels[metric]}</span>
               <strong>{metric === 'rate' ? percent(view.rate) : number(view[metric])}</strong>
             </div>
             <Sparkline daily={view.daily} metric={metric} />

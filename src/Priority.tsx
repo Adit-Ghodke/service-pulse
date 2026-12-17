@@ -1,13 +1,10 @@
 import { Icon } from './Icon'
-import { day, name, number, percent } from './format'
+import { day, errorSummary, name, percent } from './format'
 import type { Report } from './metrics'
 
 export function Priority({ view, select }: { view: Report, select: (id: string) => void }) {
   const { priority, summary, prior, comparable } = view
   const focused = summary.length === 1
-  const traffic = priority?.traffic ?? 0
-  const trafficText = traffic === 0 ? 'was unchanged' :
-    (traffic > 0 ? 'rose ' : 'fell ') + Math.abs(traffic).toFixed(1) + '%'
   const first = summary[0]
   const evidence = first.reason === 'Insufficient history'
     ? 'The file starts after the previous period began. Only current totals are available.'
@@ -17,13 +14,17 @@ export function Priority({ view, select }: { view: Report, select: (id: string) 
     {priority && <span className="alertIcon"><Icon id="warning" size={23} /></span>}
     <div>
       {priority ? <>
-        <h2>Investigate {name(priority.service)}{!focused && ' first'}</h2>
-        <p>Error rate rose from <b>{percent(priority.previous.rate)}</b> to <b>{percent(priority.rate)}</b>.
-          {' '}Errors rose from {number(priority.previous.errors)} to <b>{number(priority.errors)}</b> while traffic {trafficText}.</p>
-        <p className="next"><b>Next step</b> Check {name(priority.service)} logs and recent deployments around the increase.</p>
+        <div className="headline">
+          <h2>Investigate {name(priority.service)}{!focused && ' first'}</h2>
+          <strong>{priority.share?.toFixed(1)}% of {view.partial ? 'reported errors (partial coverage)' : 'all errors'}</strong>
+        </div>
+        <p>Error rate rose from <b>{percent(priority.previous.rate)}</b> to <b>{percent(priority.rate)}</b>.{' '}
+          {errorSummary(priority.previous.errors, priority.errors, priority.traffic!)}</p>
+        <p className="next"><b>Next step</b> Review {name(priority.service)} logs and deployments around the rise in error rate.</p>
       </> : <>
-        <h2>{comparable ? 'No comparable service crossed the alert threshold' : first.reason}</h2>
-        <p>{comparable ? 'Review individual changes below.' : evidence}</p>
+        <h2>{focused && name(first.service) + ' · '}{comparable ? 'Below the alert threshold' : first.reason}</h2>
+        <p>{comparable ? focused ? `Error rate was ${percent(first.rate)}, compared with ${percent(first.previous.rate)} previously.`
+          : 'No comparable service crossed the alert threshold.' : evidence}</p>
       </>}
       <small>{comparable ? 'Compared with' : 'Previous period'} {day(prior.from)}{prior.from !== prior.to && ' – ' + day(prior.to)}</small>
     </div>

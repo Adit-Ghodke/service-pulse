@@ -15,6 +15,12 @@ function count(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
+function resolveDay(group: Candidate[], service: string) {
+  if (group.length === 1) return group[0]
+  const exact = group.filter(item => item.original === service)
+  return exact.length === 1 ? exact[0] : null
+}
+
 export function clean(input: unknown): Usage {
   if (!Array.isArray(input)) throw new Error('Expected a usage array')
   const seen = new Set<string>()
@@ -65,8 +71,7 @@ export function clean(input: unknown): Usage {
   for (const date of days) {
     for (const service of services) {
       const group = groups.get(date + service) ?? []
-      const exact = group.filter(item => item.original === service)
-      const chosen = group.length === 1 ? group[0] : exact.length === 1 ? exact[0] : null
+      const chosen = resolveDay(group, service)
       for (const item of group) {
         if (item !== chosen) {
           issues.push({ code: 'conflict', date, service, source: item.source,
@@ -90,6 +95,7 @@ export function clean(input: unknown): Usage {
     }
   }
   if (!rows.length) throw new Error('No confirmed records')
+  issues.sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''))
   return { ...period, services, rows, issues,
     coverage: { input: input.length, expected: services.length * days.length, accepted: rows.length } }
 }
