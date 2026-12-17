@@ -20,6 +20,10 @@ The command installs dependencies using the lockfile, checks TypeScript, builds 
 
 Running `npm run demo` again reuses installed packages. Use `npm start` to skip installation and reuse the build. An explicit `PORT` setting requires that port to be available.
 
+## Vercel
+
+Import the repository root with the Vite preset, build command `npm run build` and output directory `dist`. Vercel serves the page and runs [the API function](api/usage.ts) separately. Check `/api/usage` on the deployed domain for JSON with eight services and 239 records.
+
 ## Check the evidence
 
 1. **View Search** keeps the reporting dates and opens daily figures. Average daily P95 rose from 331 ms to 1,059 ms. Select October 30 alone to verify 9,911 errors in 276,439 requests (3.59%).
@@ -48,7 +52,7 @@ The [cleaner](server/clean.ts) expects one row per service per day. Of 241 input
 | Plain CSS and SVG | Responsive tables and charts without additional packages. |
 | Vitest | Tests the cleaner, metrics, rendered recommendation and HTTP responses. |
 
-Run `npm test` for 20 checks and `npm run build` to type-check and rebuild both bundles. For frontend development, run `npm run dev` alongside the demo. Vite defaults to port 5173 and proxies API requests to port 3000. For automatic API restarts on Node 22.18+ or 24, use `npm run dev:api` in place of the demo after setup.
+Run `npm test` for 21 checks and `npm run build` to type-check and rebuild both bundles. For frontend development, run `npm run dev` alongside the demo. Vite defaults to port 5173 and proxies API requests to port 3000. For automatic API restarts on Node 22.18+ or 24, use `npm run dev:api` in place of the demo after setup.
 
 Windows compatibility checks cover Node 20.19.0, 22.12.0 and 24.12.0. Browser checks covered desktop and mobile widths, keyboard search, invalid dates, missing data and recovery after a failed request.
 
