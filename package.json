@@ -5,8 +5,8 @@
   "type": "module",
   "scripts": {
     "demo": "npm install --include=dev --prefer-offline --no-audit --no-fund && npm run build && npm start",
-    "build": "tsc --noEmit && vite build",
-    "start": "node server/index.ts",
+    "build": "tsc --noEmit && vite build && vite build --ssr server/index.ts --outDir build",
+    "start": "node build/index.js",
     "test": "vitest run",
     "dev": "vite",
     "dev:api": "node --watch server/index.ts"
